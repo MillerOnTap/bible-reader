@@ -1,4 +1,4 @@
-"""Stage KJV, WEB Classic, and CPDV from pinned upstream files for review."""
+"""Stage KJV, WEB Classic, CPDV, and optionally LSV from pinned upstream files."""
 
 import argparse
 from collections import Counter
@@ -21,6 +21,8 @@ EBIBLE = {
             "079e779dde42448b5da4b05bf771b2943499ce8ccf60193eef215d739b1567e0"),
     "web": ("eng-web", "ecda8ab35c053b449e12fc8a083325eb98baf8cd1f64c3811d900018f1abf43a",
             "88308b1c50ec3a536175b29ca96e82602a1f2d7c8ce6aadeb9824a4464f4565c"),
+    "lsv": ("englsv", "990d6f76d54b77f6116109dd3cc14f71f870bf05b8c8cbbff5e250de806389ab",
+            "42c92a5b23afd014ab4aaef607c7579ea049926f568701412deeb73d4e86d3e3"),
 }
 VPL_CODES = dict(zip("JOH 3JO 2JO JOE EZE NAH SOL PHI 1JO JAM MAR".split(),
                      "JHN 3JN 2JN JOL EZK NAM SNG PHP 1JN JAS MRK".split()))
@@ -33,6 +35,12 @@ CPDV_VERSE = re.compile(r"\{([1-9][0-9]*):([1-9][0-9]*)\}")
 
 def on_one_line(text):
     return " ".join(text.split())
+
+
+def reader_book_name(name):
+    name = re.sub(r"^(First|Second|Third) ",
+                  lambda match: {"First": "1", "Second": "2", "Third": "3"}[match[1]] + " ", name)
+    return "Song of Solomon" if name == "Song of Songs" else name
 
 
 def strip_tags(text):
@@ -113,7 +121,8 @@ def read_ebible(folder, edition):
     with ZipFile(usfx) as archive:
         metadata = ET.fromstring(archive.read(f"{source}metadata.xml"))
         root = ET.fromstring(archive.read(f"{source}_usfx.xml"))
-    names = {node.get("code"): node.findtext("short") for node in metadata.findall("bookNames/book")}
+    names = {node.get("code"): reader_book_name(node.findtext("short"))
+             for node in metadata.findall("bookNames/book") if node.get("code") in CANON}
     books = {node.get("id"): node for node in root.findall("book")}
     bible, headings, blanks = {}, {}, set()
     for code in CANON:
@@ -140,6 +149,9 @@ def read_ebible(folder, edition):
     for key, text in actual.items():
         reference = comparison[key]
         heading = headings.get("/".join(key), {}).get("title", "")
+        if edition == "lsv":
+            # USFX preserves the publisher's supplied-word brackets. VPL removes them.
+            text = on_one_line(text.replace("[", "").replace("]", ""))
         if text != reference and not any(f"{title} {text}" == reference for title in heading.split(" · ")):
             differences["/".join(key)] = {"usfx": text, "vpl": reference}
     return bible, headings, differences, blanks
@@ -201,10 +213,13 @@ def main():
     parser.add_argument("sources", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--compare", type=Path, help="Directory containing the existing library JSON files")
+    parser.add_argument("--include-lsv", action="store_true", help="Also stage the CC BY-SA 4.0 LSV edition")
     args = parser.parse_args()
 
-    editions = {key: read_ebible(args.sources, key) for key in EBIBLE}
+    editions = {key: read_ebible(args.sources, key) for key in ("kjv", "web")}
     editions["cpdv"] = read_cpdv(args.sources), {}, {}, set()
+    if args.include_lsv:
+        editions["lsv"] = read_ebible(args.sources, "lsv")
     args.output.mkdir(parents=True, exist_ok=True)
     summary = {}
     for key, (bible, headings, format_differences, blanks) in editions.items():

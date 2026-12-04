@@ -1,12 +1,16 @@
-"""Build word-to-source links from the same unfoldingWord v92 USFM archives as the catalog."""
+"""Verify catalog verse text and build word links from unfoldingWord USFM archives."""
+import argparse
 import json
 import re
-import sys
 import zipfile
 from pathlib import Path
 from build_concordance import build_concordance
 
-assets = Path(__file__).resolve().parents[1] / "app/src/main/assets"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('sources', type=Path)
+parser.add_argument('--assets', type=Path, default=Path(__file__).resolve().parents[1] / 'app/src/main/assets')
+args = parser.parse_args()
+assets = args.assets
 books = list(json.loads((assets / "library-kjv.json").read_bytes()))
 event = re.compile(r'\\zaln-s\s+([^\\]*)\\\*|\\zaln-e\\\*|\\w ([^|\\]+)(?:\|[^\\]*)?\\w\*')
 def write(name, obj):
@@ -14,7 +18,11 @@ def write(name, obj):
 for edition in ('ult','ust'):
     translation=json.loads((assets/f'library-{edition}.json').read_bytes())
     count=0
-    with zipfile.ZipFile(Path(sys.argv[1])/f'{edition}-src.zip') as archive:
+    verified = set()
+    expected = {(book, chapter, verse) for book, chapters in translation.items()
+                for chapter, verses in chapters.items() for verse in verses}
+    word_files = {}
+    with zipfile.ZipFile(args.sources/f'{edition}-src.zip') as archive:
         for filename in sorted(archive.namelist()):
             num=re.search(r'/(\d\d)-\w+\.usfm$',filename)
             if not num: continue
@@ -30,6 +38,14 @@ for edition in ('ult','ust'):
                 verses=re.split(r'\\v\s+(\d+(?:-\d+)?)\b',body)
                 for ref,src in zip(verses[1::2],verses[2::2]):
                     v=ref.split('-')[0]
+                    address = book, ch, v
+                    # Unbalanced alignment wrappers do not prevent reading the verse text.
+                    plain = ' '.join(event.sub(lambda match: match[2] or '', src).split())
+                    if '-' in ref:
+                        plain = f'[{ref}] {plain}'
+                    if address in verified or plain != translation.get(book, {}).get(ch, {}).get(v):
+                        raise ValueError(f'{edition.upper()} source differs at {book} {ch}:{ref}')
+                    verified.add(address)
                     stack=[]; candidates=[]
                     def label(m):
                         if m[1] is not None:
@@ -54,8 +70,8 @@ for edition in ('ult','ust'):
                     except ValueError: continue
                     if stack:continue
                     if '-' in ref:annotated=f'[{ref}] '+annotated
-                    plain=annotated.replace('\ue000','').replace('\ue001','')
-                    if plain!=translation[book][ch].get(v):continue
+                    if annotated.replace('\ue000','').replace('\ue001','') != plain:
+                        continue
                     spans=[]
                     for i,m in enumerate(re.finditer('\ue000([^\ue001]*)\ue001',annotated)):
                         group=candidates[i]
@@ -65,6 +81,10 @@ for edition in ('ult','ust'):
                             end=len(plain[:end].encode('utf-16-le'))//2
                         spans.extend([start,end,group_ids.setdefault(group,len(group_ids))])
                     if spans:links[ch+':'+v]=spans;count+=1
-            write(f'words-{edition}-{books.index(book)}.json',[list(group_ids),links])
+            word_files[f'words-{edition}-{books.index(book)}.json'] = [list(group_ids), links]
+    if expected != verified:
+        raise ValueError(f'{edition.upper()} USFM is missing {len(expected - verified):,} catalog verses')
+    for name, data in word_files.items():
+        write(name, data)
     build_concordance(assets,edition)
-    print(edition,count,'verses with verified word links')
+    print(f'{edition.upper()}: {len(verified):,} verses match the source, {count:,} have verified word links')
