@@ -1,7 +1,7 @@
 "use strict";
 let dictionaryData,
   sourceName = read("source-name", "");
-let greekSource;
+let greekSource, hebrewSource;
 let lastWordBook;
 let lastConcordance, wordUsePage;
 async function concordance(edition) {
@@ -175,6 +175,28 @@ function sourceVerseWords(text) {
   }
   return words;
 }
+async function bundledSourceVerse(r) {
+  if (verseMaps?.books.slice(0, verseMaps.books.indexOf("Matthew")).includes(r.book)) {
+    if (!hebrewSource) {
+      const [catalog, text] = await Promise.all([fetch("library-index.json"), fetch("library-oshb.json")]);
+      if (!catalog.ok || !text.ok) throw Error("Hebrew source could not be opened.");
+      const edition = (await catalog.json()).find(entry => entry.key === "oshb");
+      hebrewSource = {edition, books: await text.json()};
+    }
+    const {edition, books} = hebrewSource;
+    const target = projectMark({...r, end: r.v}, edition.hash, edition.title);
+    if (!target) return {};
+    const title = target.ch === r.ch && target.v === r.v
+      ? edition.title : edition.title + " · " + describe(target);
+    return {text: books[target.book]?.[target.ch]?.[target.v], title};
+  }
+  if (!greekSource) {
+    const response = await fetch("greek-source.json");
+    if (!response.ok) throw Error("Greek source could not be opened.");
+    greekSource = await response.json();
+  }
+  return {text: greekSource.books[r.book]?.[r.ch]?.[r.v], title: greekSource.metadata.name};
+}
 async function originalWords(r) {
   dialog("Original language · " + describe(r));
   const english = bible[r.book][r.ch][r.v];
@@ -194,26 +216,15 @@ async function originalWords(r) {
     passage.append(english.slice(end));
     content.append(element("small","Tap an underlined English word for its source and other biblical uses."));
   } else content.append(element("small","Verse-level lookup"));
-  let source = sourceName
+  const source = sourceName
     ? await transact("readonly", (s) => s.get(sourceName))
     : null;
-  let text = source?.data[r.book]?.[r.ch]?.[r.v],
-    title = source?.id;
-  const hebrewId = read("hebrew-source", "");
-  if (!text && hebrewId && hebrewId !== sourceName) {
-    const hebrew = await transact("readonly", store => store.get(hebrewId));
-    text = hebrew?.data[r.book]?.[r.ch]?.[r.v];
-    title = hebrewId;
-  }
-  if (!text) {
-    if (!greekSource) {
-      const response = await fetch("greek-source.json");
-      if (!response.ok) throw Error("Greek source could not be opened.");
-      greekSource = await response.json();
-    }
-    text = greekSource.books[r.book]?.[r.ch]?.[r.v];
-    title = greekSource.metadata.name;
-  }
+  const preferredRef = source && verseMaps?.editions[source.hash] && verseMaps.editions[r.hash]
+    ? projectMark({...r, end: r.v}, source.hash, source.id) : r;
+  const preferred = source?.data[preferredRef?.book]?.[preferredRef?.ch]?.[preferredRef?.v];
+  const {text, title} = /[\p{Script=Greek}\p{Script=Hebrew}]/u.test(preferred || "")
+    ? {text: preferred, title: source.id} : await bundledSourceVerse(r);
+  if (!passage.isConnected) return;
   if (text) {
     const words = sourceVerseWords(text);
     const tagged = /\b[GH]\d+\b/.test(text);
@@ -228,6 +239,7 @@ async function originalWords(r) {
     content.append(element("small", title), verse);
     if (tagged && words.length) {
       await loadDictionary();
+      if (!passage.isConnected) return;
       content.append(element("h3", "Word meanings"));
       for (const word of words) {
         for (const id of word.ids) {
@@ -247,11 +259,16 @@ async function originalWords(r) {
     content.append(
       element(
         "p",
-        "The built-in Greek source covers the New Testament. For this passage, choose an imported Hebrew source, or enter a known dictionary number below.",
+        "No matching passage is available in the built-in sources. Choose another source edition or enter a Strong’s number below.",
       ),
     );
   btn("Choose source edition", () => {
     dialog("Original-language edition");
+    btn("Use built-in sources", () => {
+      sourceName = "";
+      save("source-name", sourceName);
+      return originalWords(r);
+    });
     for (const id of library)
       btn(id, () => {
         sourceName = id;

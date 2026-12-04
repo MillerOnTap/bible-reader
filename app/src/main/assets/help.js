@@ -22,7 +22,7 @@ const helpTopics = [
     ["Look at another wording", "Touch and hold a verse, then choose Translate for a temporary look at that passage in another Bible. Tap Return to reading to go back. With two or more Bibles added, use Reader menu → Compare translations to read both together. Tap Exit comparison when you’re done."],
   ]],
   ["Look up a Greek or Hebrew word", [
-    ["Start with a verse", "Touch and hold a verse, then tap Original language. New Testament study can use the included Greek source. Use Choose source edition to select a Greek or Hebrew Bible you’ve added for study."],
+    ["Start with a verse", "Touch and hold a verse, then tap Original language. The built-in Hebrew and Greek sources are available offline. Add Open Scriptures Hebrew Bible from the library if you also want to read it as a translation."],
     ["Follow a linked word", "In BSB, ULT, and UST, you can tap English words where links are available. See the original word, its Strong’s definition, and other biblical uses. Choose More uses when available to explore further."],
     ["Look up a Strong’s number", "In Original language, enter a number such as G25 or H160 and tap Look up number. Linked word study and the dictionary are available offline."],
   ]],

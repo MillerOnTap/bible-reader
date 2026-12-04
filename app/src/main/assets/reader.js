@@ -847,7 +847,6 @@ async function catalog() {
         await refreshLibrary();
       }
       setEditionVisible(id, true);
-      if (entry?.key === "oshb") save("hebrew-source", id);
       if (!bible) {
         closeSheet();
         await openEdition(id, ref || read("local-place", null));
