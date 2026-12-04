@@ -1,0 +1,22 @@
+# Publisher-source candidates for the Bible catalog
+
+The following files were checked on December 4, 2026. The converted files and comparison report are in `.android-tools/publisher-catalog/staged/` in the working checkout. They are candidates for the catalog. Existing installations still use their current edition files.
+
+| Edition | Upstream source | Candidate |
+|---|---|---|
+| King James Version | The 1769-standardized eBible/CrossWire edition `eng-kjv2006`. The distributor lists its update as November 15, 2026. [Edition and downloads](https://ebible.org/find/details.php?id=engkjv) | 66 books and 31,102 verses. Verse addresses match the existing app edition. Review UK app distribution separately. [Cambridge permissions](https://www.cambridge.org/sites/default/files/media/documents/Bibles%20Request%20Form%20-%20Permissions.pdf) |
+| World English Bible Classic | The official U.S. Classic edition `eng-web`, which uses *Yahweh*. The edition page lists November 13, 2026. The app candidate selects the 66 books already in our catalog. [Official edition and downloads](https://ebible.org/find/details.php?id=eng-web) | 66 books and 31,098 verses. Three addresses are added and three are removed, all in Romans. The source has five blank verse positions, which the candidate leaves out. |
+| Catholic Public Domain Version | Ronald L. Conte Jr.’s 2009 Original Edition as currently published on SacredBible.org. The candidate is converted directly from the 73 live book pages. [Translator’s edition](https://www.sacredbible.org/catholic/) | 73 books and 35,827 verses. The comparison found 82 addresses added and 72 removed relative to the app’s earlier conversion. Most of the changes are in Esther. |
+| Open Scriptures Hebrew Bible | The Open Scriptures repository still points to `db6c5c9b46b8f39346f10915ddb1a70dcd429901`. The downloaded archive matches the archive used for the current conversion byte-for-byte. The WLC text is public domain and the Open Scriptures annotations have their own CC BY 4.0 terms. [Open Scriptures source](https://github.com/openscriptures/morphhb/tree/db6c5c9b46b8f39346f10915ddb1a70dcd429901) | 39 books and 23,213 verses. Every OSIS verse address matches the current app JSON. The staged file is the existing conversion. |
+
+## Reproducing the candidates
+
+Keep the original downloads alongside the generated files. The converter checks their SHA-256 pins in [build_public_domain.py](../tools/build_public_domain.py) before using them. From the eBible edition pages, download the `*_usfx.zip` and `*_vpl.zip` archives for each edition. Save the [CPDV book index](https://www.sacredbible.org/catholic/) as `cpdv-index.htm` and its numbered book pages under `cpdv-books/` using the original filenames. Use the main Song of Songs link, `OT-24_Song2.htm`.
+
+```text
+python tools/build_public_domain.py SOURCE_DIR OUTPUT_DIR --compare app/src/main/assets
+```
+
+The converter reads verse text from eBible’s USFX, keeps the publisher headings and Psalm titles separate, and checks all verse addresses against the publisher’s verse-per-line XML. Collapsing layout whitespace and accounting for Psalm titles leaves one presentation difference per edition. The KJV USFX brackets “but” in 1 John 2:23. The WEB USFX differs in the spacing around “Selah” at Psalm 68:32. The candidates follow the USFX. The CPDV converter checks that all numbered markers from the live book pages appear in the output, preserving the translator’s numbering and skipping unnumbered material such as prefaces.
+
+The generated `source-comparison.json` records the exact addresses added and removed, and counts exact string changes at addresses present in both versions. Those counts include punctuation and formatting differences. Keep the old edition hashes and review the remapping of saved locations before switching catalog files.
