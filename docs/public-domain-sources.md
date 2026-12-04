@@ -19,4 +19,14 @@ python tools/build_public_domain.py SOURCE_DIR OUTPUT_DIR --compare app/src/main
 
 The converter reads verse text from eBible’s USFX, keeps the publisher headings and Psalm titles separate, and checks all verse addresses against the publisher’s verse-per-line XML. Collapsing layout whitespace and accounting for Psalm titles leaves one presentation difference per edition. The KJV USFX brackets “but” in 1 John 2:23. The WEB USFX differs in the spacing around “Selah” at Psalm 68:32. The candidates follow the USFX. The CPDV converter checks that all numbered markers from the live book pages appear in the output, preserving the translator’s numbering and skipping unnumbered material such as prefaces.
 
-The generated `source-comparison.json` records the exact addresses added and removed, and counts exact string changes at addresses present in both versions. Those counts include punctuation and formatting differences. Keep the old edition hashes and review the remapping of saved locations before switching catalog files.
+The generated `source-comparison.json` records the exact addresses added and removed, and counts exact string changes at addresses present in both versions. Those counts include punctuation and formatting differences.
+
+## Saved-passage mappings
+
+The reader continues to use the existing Paratext mappings across translations. For these WEB and CPDV revisions, `revision-maps.json` adds mappings between the exact old and new edition hashes. The reader uses them when switching revisions, opening a saved passage or reading position, and displaying a comparison between those revisions. The original references stay in saved records.
+
+```text
+python tools/build_revision_maps.py app/src/main/assets OUTPUT_DIR app/src/main/assets/revision-maps.json
+```
+
+The converter checks normalized word sequences within each book. A moved verse requires a unique match in both editions and at least six words. A repeated verse can map at its original address when an adjacent verified verse confirms the location. A saved range is projected only if all its verses map to a continuous range in one target chapter. The table covers 30,735 of 31,098 old WEB verses and 35,740 of 35,817 old CPDV verses. Unresolved entries retain their source references. For example, WEB Romans 16:25–27 maps to Romans 14:24–26, and CPDV Esther 1:1 maps to Esther 3:1.

@@ -158,11 +158,12 @@ async function boot() {
   });
   await refreshLibrary();
   offerGettingStarted = !installedEditions.length && !ref && !read("getting-started-seen", false);
-  const mapResponse = await fetch("verse-maps.json");
-  if (mapResponse.ok) verseMaps = await mapResponse.json();
-  const [sections, bereanHeadings] = await Promise.all([
+  const [mapResponse, revisionResponse, sections, bereanHeadings] = await Promise.all([
+    fetch("verse-maps.json"), fetch("revision-maps.json"),
     fetch("section-headings.json"), fetch("berean-headings.json"),
   ]);
+  if (mapResponse.ok) verseMaps = await mapResponse.json();
+  if (revisionResponse.ok) revisionMaps = await revisionResponse.json();
   if (sections.ok) bundledHeadings = await sections.json();
   if (bereanHeadings.ok) Object.assign(bundledHeadings, await bereanHeadings.json());
   applyAppearance();
@@ -185,7 +186,16 @@ async function editionFor(r) {
     const id = await transact("readonly", (s) =>
       s.index("hash").getKey(r.hash),
     );
-    if (id) return library.includes(id) ? id : null;
+    if (library.includes(id)) return id;
+    const alternatives = revisionMaps?.editions[r.hash];
+    if (alternatives) {
+      for (const hash of Object.keys(alternatives)) {
+        const candidate = await transact("readonly", (s) => s.index("hash").getKey(hash));
+        if (library.includes(candidate) && revisionTarget(r, hash, candidate)) return candidate;
+      }
+      return null;
+    }
+    if (id) return null;
   }
   return library.includes(r.edition) ? r.edition : null;
 }
@@ -198,8 +208,10 @@ async function openEdition(id, where) {
   if (hiddenEditions.has(id)) throw Error("Add this translation to your list to open it.");
   const record = await transact("readonly", (s) => s.get(id));
   if (!record) throw Error("Import this edition first.");
+  const mapped = revisionTarget(where, record.hash, id);
   const data = record.data,
-    target = where ? { ...where, edition: id } : firstRef(id, data);
+    target = mapped ? { ...mapped, edition: id } : firstRef(id, data);
+  if (where && !mapped) tell("No verified match for " + describe(where) + " in this revision.");
   if (
     !data[target.book]?.[target.ch] ||
     !Object.prototype.hasOwnProperty.call(
@@ -304,10 +316,38 @@ function updateBar() {
 function idx(r) {
   return chapters.findIndex((c) => c.book === r.book && c.ch === r.ch);
 }
-let verseMaps;
+let verseMaps, revisionMaps;
 const reverseBooks = new Map();
+function revisionMap(from, to) {
+  return revisionMaps?.editions[from]?.[to];
+}
+function revisionTarget(ref, hash, edition) {
+  if (!ref || !revisionMap(ref.hash, hash)) return ref;
+  const target = projectMark({ ...ref, end: ref.end || ref.v }, hash, edition);
+  if (target && !ref.end) delete target.end;
+  return target;
+}
+function mappedVerse(runs, verse) {
+  const run = runs?.find(([first, last]) => verse >= first && verse <= last);
+  return run && [run[2], run[3] + verse - run[0]];
+}
+function projectRange(m, hash, edition, lookup) {
+  let start, end;
+  for (let verse = Number(m.v); verse <= Number(m.end); verse++) {
+    const mapped = lookup(verse);
+    if (!mapped || (end && (mapped[0] !== end[0] || mapped[1] !== end[1] + 1))) return null;
+    if (!start) start = mapped;
+    end = mapped;
+  }
+  return start && { ...m, ch: String(start[0]), v: String(start[1]), end: String(end[1]), hash, edition };
+}
 function projectMark(m, hash, edition) {
   if (m.hash ? m.hash === hash : m.edition === edition) return m;
+  const revision = revisionMap(m.hash, hash);
+  if (revision) {
+    const runs = revisionMaps.runs[revision[m.book]?.[m.ch]];
+    return projectRange(m, hash, edition, verse => mappedVerse(runs, verse));
+  }
   const source = verseMaps?.editions[m.hash]?.[m.book];
   const target = verseMaps?.editions[hash]?.[m.book];
   if (!source || !target) return null;
@@ -323,17 +363,12 @@ function projectMark(m, hash, edition) {
     });
     reverseBooks.set(key, reverse);
   }
-  const runs = verseMaps.runs[source[Number(m.ch)-1]] || [];
-  let start, end;
-  for (let n = Number(m.v); n <= Number(m.end); n++) {
-    const run = runs.find(([first,last]) => n >= first && n <= last);
-    if (!run) return null;
-    const mapped = reverseBooks.get(key).get(run[2] + ":" + (run[3] + n - run[0]));
-    if (!mapped || (end && (mapped[0] !== end[0] || mapped[1] !== end[1]+1))) return null;
-    if (!start) start = mapped;
-    end = mapped;
-  }
-  return start && { ...m, ch: String(start[0]), v: String(start[1]), end: String(end[1]), hash, edition };
+  const runs = verseMaps.runs[source[Number(m.ch) - 1]];
+  const reverse = reverseBooks.get(key);
+  return projectRange(m, hash, edition, verse => {
+    const mapped = mappedVerse(runs, verse);
+    return mapped && reverse.get(mapped.join(":"));
+  });
 }
 function refreshHighlights() {
   if (!bible) return;
@@ -419,10 +454,12 @@ function makeChapter(i) {
     p.append(left);
     if (compare) {
       p.classList.add("parallel");
-      const otherText = compare[book]?.[ch]?.[v];
+      const parallel = revisionTarget({ book, ch, v, hash: editionHash }, compareHash, compareName);
+      const otherText = parallel && compare[parallel.book]?.[parallel.ch]?.[parallel.v];
       const other = element("span", otherText ?? "—", "other");
       p.append(other);
-      colorSpeech(other, otherText, book, ch, v, compareHash, compareSpeech).catch(fail);
+      if (parallel)
+        colorSpeech(other, otherText, parallel.book, parallel.ch, parallel.v, compareHash, compareSpeech).catch(fail);
     }
     s.append(p);
   }
@@ -702,8 +739,9 @@ async function editions(study = false, at = ref) {
       if (at) {
         const candidate = await transact("readonly", (s) => s.get(id));
         const mapped = projectMark({...at, end:at.end || at.v}, candidate.hash, id);
-        if (mapped) target = {...at, ch:mapped.ch, v:mapped.v};
-        if (study && !candidate.data[target.book]?.[target.ch]?.[target.v]) {
+        if (mapped) target = { ...at, ch: mapped.ch, v: mapped.v, hash: candidate.hash,
+          ...(at.end ? { end: mapped.end } : {}) };
+        if (study && ((!mapped && revisionMap(at.hash, candidate.hash)) || !candidate.data[target.book]?.[target.ch]?.[target.v])) {
           tell("This passage is unavailable in that edition.");
           return;
         }
@@ -1355,21 +1393,18 @@ async function visit(r) {
   }
   const id = (await editionFor(r)) || ref.edition;
   const record = await transact("readonly", (s) => s.get(id));
-  if (r.kind) {
-    const mapped = projectMark(r, record.hash, id);
-    if (!mapped) {
-      tell("Open the original edition for " + describe(r) + " · " + r.edition);
-      return;
-    }
-    r = mapped;
+  const target = r.kind ? projectMark(r, record.hash, id) : revisionTarget(r, record.hash, id);
+  if (!target) {
+    tell("Open the original edition for " + describe(r) + " · " + r.edition);
+    return;
   }
-  if (!record.data[r.book]?.[r.ch]?.[r.v]) {
+  if (!record.data[target.book]?.[target.ch]?.[target.v]) {
     tell("Original reference: " + describe(r) + " · " + r.edition);
     return;
   }
   setPreview();
   closeSheet();
-  await openEdition(id, r);
+  await openEdition(id, target);
 }
 let flexibleSearch = read("nearby-wording", true);
 function searchBox() {
@@ -1502,9 +1537,14 @@ async function resumeOriginal() {
   wordUsePage = null;
   const r = syncAnchor || state.position;
   if (!r) return;
+  const id = await editionFor(r);
+  if (!id && !revisionTarget(r, editionHash, ref.edition)) {
+    tell("Open the original edition for " + describe(r) + " · " + r.edition);
+    return;
+  }
   preview = false;
   closeSheet();
-  await openEdition((await editionFor(r)) || ref.edition, r);
+  await openEdition(id || ref.edition, r);
   keepPlace(false);
   updateBar();
 }
@@ -1577,7 +1617,8 @@ async function acceptRemote() {
   const id = await editionFor(r);
   async function finish(chosen) {
     const record = await transact("readonly", (s) => s.get(chosen));
-    if (!record.data[r.book]?.[r.ch]?.[r.v]) {
+    const target = revisionTarget(r, record.hash, chosen);
+    if (!target || !record.data[target.book]?.[target.ch]?.[target.v]) {
       tell("This edition does not include " + describe(r));
       return;
     }
@@ -1585,7 +1626,7 @@ async function acceptRemote() {
     $("resumeBar").hidden = true;
     preview = false;
     closeSheet();
-    await openEdition(chosen, r);
+    await openEdition(chosen, target);
   }
   if (id) return finish(id);
   dialog("Choose an edition");

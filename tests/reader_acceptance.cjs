@@ -409,6 +409,77 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
       await page.waitForFunction(names => names.every(name => library.includes(name)),
         files.map(name => name.replace(/\.json$/i,"")), {timeout:60000});
     }
+    if (process.env.BIBLE_REVISION_TEST_FOLDER) {
+      async function importRevision(key) {
+        await page.locator("#file").setInputFiles(path.join(process.env.BIBLE_REVISION_TEST_FOLDER, `library-${key}.json`));
+        await btn("Review import").click();
+        await btn("Save edition").click();
+        await page.waitForFunction(id => ref.edition === id, `library-${key}`);
+      }
+      async function bookmark() {
+        await page.evaluate(() => actions(ref));
+        await btn("Bookmark").click();
+      }
+      await edition("World English Bible");
+      await goTo("Romans", "16", "25");
+      await bookmark();
+      await page.evaluate(() => {
+        actions(ref);
+        selected.end = "27";
+        putMark("highlight", "Sage");
+      });
+      await page.evaluate(() => actions(ref));
+      await btn("Add note").click();
+      await page.getByLabel("Margin note", { exact: true }).fill("Saved at the old WEB reference");
+      await btn("Save note").click();
+      await importRevision("web");
+      assert.equal(await page.evaluate(() => describe(ref)), "Romans 14:24");
+      for (const verse of [24, 25, 26])
+        await page.locator(`[data-book="Romans"][data-ch="14"][data-v="${verse}"] mark`).waitFor();
+      await page.locator('[data-book="Romans"][data-ch="14"][data-v="24"] .note-marker').waitFor();
+      await page.locator("#menu").click();
+      await btn("Compare translations").click();
+      await btn("World English Bible").click();
+      assert.match(await page.locator('[data-book="Romans"][data-ch="14"][data-v="24"] .other').textContent(), /Now to him who is able/);
+      await btn("Exit comparison").click();
+      await edition("World English Bible");
+      assert.equal(await page.evaluate(() => describe(ref)), "Romans 16:25");
+
+      if (!await page.evaluate(name => library.includes(name), cp)) await add(cp + " (73 books)");
+      await edition(cp);
+      await goTo("2 Samuel", "13", "39");
+      await bookmark();
+      await goTo("Esther", "1", "1");
+      await bookmark();
+      await importRevision("cpdv");
+      assert.equal(await page.evaluate(() => describe(ref)), "Esther 3:1");
+      await page.locator("#edition").click();
+      await btn("Browse available Bibles").click();
+      await btn("Added · " + cp + " (73 books)").click();
+      await btn("Add · " + cp + " (73 books)").waitFor();
+      await page.locator("#close").click();
+      if (!await page.evaluate(name => library.includes(name), bsb)) await add(bsb + " (66 books)");
+      await edition(bsb);
+      await page.locator("#menu").click();
+      await btn("Saved passages").click();
+      await btn("Esther 1:1 · Bookmark · " + cp).click();
+      await page.waitForFunction(() => ref.edition === "library-cpdv" && describe(ref) === "Esther 3:1");
+      await page.locator("#menu").click();
+      await btn("Saved passages").click();
+      await btn("2 Samuel 13:39 · Bookmark · " + cp).click();
+      await page.getByText("Open the original edition for 2 Samuel 13:39 · " + cp).waitFor();
+      assert.equal(await page.evaluate(() => describe(ref)), "Esther 3:1");
+      await page.locator("#close").click();
+      await page.evaluate(() => {
+        const mark = Object.values(state.marks).find(m => m.kind === "bookmark" && m.book === "Esther");
+        state.position = { edition: mark.edition, hash: mark.hash, book: mark.book, ch: mark.ch, v: mark.v, time: Date.now() };
+        save("preview", false);
+        persist();
+      });
+      await page.reload();
+      await page.waitForFunction(() => bible && ref.edition === "library-cpdv" && describe(ref) === "Esther 3:1");
+      console.log("PASS publisher revision lookup for saved marks, margin notes, comparison, and reading position.");
+    }
     const fresh = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
     await fresh.goto("http://127.0.0.1:" + server.address().port + "/index.html");
     await fresh.locator("#file").setInputFiles(testImport);

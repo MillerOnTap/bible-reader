@@ -22,6 +22,7 @@ sdk-packages.tmp
 !/app/src/main/assets/library-index.json
 !/app/src/main/assets/library-bsb.json
 !/app/src/main/assets/berean-headings.json
+!/app/src/main/assets/revision-maps.json
 /app/src/main/assets/help-demo.mp4
 /app/src/main/assets/help-demo-poster.png
 /app/src/main/assets/help-reader.png
