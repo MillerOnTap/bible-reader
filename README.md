@@ -4,7 +4,7 @@ Bible Reader is free to use and ad-free. I built it to help people read and stud
 
 ## Source snapshot
 
-This initial snapshot includes the Android source, build files, tests, content build tools, and source notices. The Bible texts, derived study data, and help media are being reviewed for publisher provenance and redistribution. A clean checkout can build a debug APK and test reading with a compatible Bible JSON import. The bundled catalog, study data, help images and video, and tests that use those assets require a checkout with the content files.
+This checkout includes the Android source, build files, tests, content build tools, and the verified Berean Standard Bible text and headings. A clean checkout can build a debug APK, add Berean from the library, and read compatible Bible JSON imports. The remaining catalog texts, study data, and help media require their local content files while publisher provenance and redistribution are reviewed. See [Berean source and verification](docs/berean-source.md) for the exact publisher files and conversion steps.
 
 ## Using the reader
 

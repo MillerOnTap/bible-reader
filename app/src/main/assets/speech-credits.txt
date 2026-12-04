@@ -7,6 +7,7 @@ Bible Reader adapted the consensus quotations and speaker projections into phras
 New Testament red-letter sources include the World English Bible publisher’s USFM edition (https://ebible.org/engwebp/) and the marked King James Bible text. The reader first checks the exact wording, then matches the word sequence across formatting differences. For other English wording it can also use agreed speaker boundaries and the translation’s own speech cues. Coverage varies by translation.
 
 The Berean Standard Bible uses the publisher’s words-of-Jesus markings from https://bereanbible.com/bsb_usx.zip wherever the verse wording matches.
+Berean Standard Bible section headings and related passages come from the publisher’s third-printing USX files. See https://berean.bible/downloads.htm and https://berean.bible/terms.htm.
 
 Section headings and related passages use each edition’s source where available, with matched chapter headings from Bible Hub. KJV and WEB red letters use marked eBible USFM where the words match the local verse. Personal chapter imports can include edition-specific red letters, headings and related passages.
 

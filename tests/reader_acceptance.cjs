@@ -238,6 +238,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     const bsb = "Berean Standard Bible";
     await add(bsb + " (66 books)");
     await edition(bsb);
+    await goTo("Genesis", "1", "1");
+    const bereanCreation = page.locator(".section-heading").filter({
+      has: page.getByRole("heading", { name: "The Creation", exact: true }),
+    });
+    await bereanCreation.getByText("John 1:1–5", { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => bundledHeadings[editionHash]["Hebrews/11/30"].references.length), 0);
     await goTo("Luke", "5", "36");
     await page.locator("#menu").click();
     await btn("Appearance").click();

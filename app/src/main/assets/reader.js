@@ -160,8 +160,11 @@ async function boot() {
   offerGettingStarted = !installedEditions.length && !ref && !read("getting-started-seen", false);
   const mapResponse = await fetch("verse-maps.json");
   if (mapResponse.ok) verseMaps = await mapResponse.json();
-  const sections = await fetch("section-headings.json");
+  const [sections, bereanHeadings] = await Promise.all([
+    fetch("section-headings.json"), fetch("berean-headings.json"),
+  ]);
   if (sections.ok) bundledHeadings = await sections.json();
+  if (bereanHeadings.ok) Object.assign(bundledHeadings, await bereanHeadings.json());
   applyAppearance();
   $("browseFirst").disabled = false;
   if (library.length) {

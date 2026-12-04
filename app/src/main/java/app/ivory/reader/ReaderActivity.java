@@ -95,7 +95,7 @@ public class ReaderActivity extends Activity {
               "importer.js",
               "study.js",
               "help.js", "help-reader.png", "help-demo.mp4", "help-demo-poster.png",
-              "verse-maps.json", "section-headings.json", "study-credits.txt",
+              "verse-maps.json", "section-headings.json", "berean-headings.json", "study-credits.txt",
               "lexicon.json",
               "greek-source.json", "lexicon-notices.txt", "library-index.json",
               "library-kjv.json", "library-cpdv.json", "library-lsv.json", "library-oshb.json",

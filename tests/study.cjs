@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
+const { readFileSync } = require("node:fs");
 const {
   mergeSnapshots,
   searchPattern,
@@ -56,4 +58,26 @@ test("nearby wording requires two distinct content terms within a short span", (
   assert.equal(search("My soul waits."), false);
   assert.equal(search("He restores all the fields and the flocks beside the river; my soul waits."), false);
   assert.equal(nearbyWording("the soul")("his soul"), false);
+});
+test("publisher Berean headings resolve against the existing catalog edition", () => {
+  const assets = "../app/src/main/assets/";
+  const catalog = require(assets + "library-index.json");
+  const text = readFileSync(require.resolve(assets + "library-bsb.json"));
+  const bible = JSON.parse(text);
+  const hash = catalog.find((edition) => edition.key === "bsb").hash;
+  assert.equal(createHash("sha256").update(text).digest("hex"), hash);
+  const allHeadings = require(assets + "berean-headings.json");
+  assert.deepEqual(Object.keys(allHeadings), [hash]);
+  const headings = allHeadings[hash];
+  assert.equal(Object.keys(headings).length, 3086);
+  for (const address of Object.keys(headings)) {
+    const [book, chapter, verse] = address.split("/");
+    assert(bible[book]?.[chapter]?.[verse], address);
+  }
+  assert.deepEqual(headings["Genesis/1/1"], {
+    title: "The Creation",
+    references: ["John 1:1–5", "Hebrews 11:1–3"],
+  });
+  assert.deepEqual(headings["Hebrews/11/30"], { title: "The Faith of Many", references: [] });
+  assert.equal(bible.John["5"]["4"], undefined);
 });
