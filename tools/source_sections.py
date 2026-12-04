@@ -1,4 +1,5 @@
-"""Read edition-native annotations; retain the catalog's existing verse strings and numbering."""
+"""Read edition-native annotations; retain the catalog's verse strings and numbering."""
+import argparse
 import json
 import re
 import zipfile
@@ -46,11 +47,11 @@ def berean(bible):
                             break
     return headings,{},covered
 
-def usfm(slug,bible):
+def usfm(slug,bible,source=None):
     files={"kjv":"catalog-sources/kjv-usfm.zip","web":"speech/web.zip",
            "lsv":"catalog-sources/lsv-usfm.zip","ult":"ult-src.zip","ust":"ust-src.zip"}
     headings,speech,covered={},{},set()
-    with zipfile.ZipFile(TOOLS/files[slug]) as archive:
+    with zipfile.ZipFile(source or TOOLS/files[slug]) as archive:
         for path in archive.namelist():
             if not path.endswith(".usfm"): continue
             body=archive.read(path).decode("utf-8-sig")
@@ -132,3 +133,28 @@ def hebrew(bible):
             for chapter in root.findall(".//{*}chapter"):
                 covered.add((book,chapter.get("osisID").split(".")[-1]))
     return {},{},covered
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Package publisher-native catalog headings")
+    parser.add_argument("converted", type=Path, help="Output directory from build_public_domain.py")
+    parser.add_argument("unfoldingword", type=Path, help="Directory containing the ULT and UST source archives")
+    args = parser.parse_args()
+    sections = {}
+    for entry in json.loads((ASSETS/"library-index.json").read_bytes()):
+        edition, digest = entry["key"], entry["hash"]
+        if edition in ("kjv", "web"):
+            headings = json.loads((args.converted/f"publisher-headings-{edition}.json").read_bytes())[digest]
+        elif edition in ("ult", "ust"):
+            bible = json.loads((ASSETS/f"library-{edition}.json").read_bytes())
+            headings, _, _ = usfm(edition, bible, args.unfoldingword/f"{edition}-src.zip")
+        else:
+            continue
+        sections[digest] = headings
+        print(f"{edition.upper()}: {len(headings):,} publisher headings")
+    output = json.dumps(sections, ensure_ascii=False, separators=(",", ":"))
+    (ASSETS/"section-headings.json").write_text(output, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

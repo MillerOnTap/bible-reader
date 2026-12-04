@@ -9,7 +9,7 @@ New Testament red-letter sources include the World English Bible publisher’s U
 The Berean Standard Bible uses the publisher’s words-of-Jesus markings from https://bereanbible.com/bsb_usx.zip wherever the verse wording matches.
 Berean Standard Bible section headings and related passages come from the publisher’s third-printing USX files. See https://berean.bible/downloads.htm and https://berean.bible/terms.htm.
 
-Section headings and related passages use each edition’s source where available, with matched chapter headings from Bible Hub. KJV and WEB red letters use marked eBible USFM where the words match the local verse. Personal chapter imports can include edition-specific red letters, headings and related passages.
+Section headings and related passages use the edition’s publisher material where available. Bible Reader uses Berean Standard Bible headings and related passages to fill gaps when their verse numbers can be mapped to the reading edition. KJV and WEB red letters use marked eBible USFM where the words match the local verse. Personal chapter imports can include edition-specific red letters, headings and related passages.
 
 Glyssen source notice follows.
 The MIT License (MIT)

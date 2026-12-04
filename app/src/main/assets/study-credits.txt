@@ -1,5 +1,7 @@
 Word links and biblical usage examples
 
+The parsed Greek New Testament comes from the Unbound Bible’s Textus Receptus module via Bible SuperSearch. The source identifies the module as public domain. https://www.biblesupersearch.com/unbound-downloads/ · https://api.biblesupersearch.com/documentation
+
 Berean Standard Bible · Berean Bible translation tables, https://bereanbible.com/bsb_tables.tsv (publisher downloads: https://berean.bible/downloads.htm). The Berean Bible text is dedicated to the public domain (https://berean.bible/terms.htm). Bible Reader matched the English words in each verse to the bundled edition, retaining original-language forms and Strong’s numbers. English words supplied in brackets in the tables are left unlinked.
 
 The original work by unfoldingWord is available from https://www.unfoldingword.org/ult and https://www.unfoldingword.org/ust. Copyright © 2022 by unfoldingWord. Source release v92, https://git.door43.org/unfoldingWord/. Bible Reader converted publisher alignments into offline word links and selected other verses linked to the same dictionary entry. The links and example index are distributed under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Displayed forms come from the alignment. Lemmas, transliteration and definitions come from the bundled Open Scriptures edition of Strong’s dictionary. See the dictionary credits in the app for full notices. Examples show biblical usage, not later commentary.

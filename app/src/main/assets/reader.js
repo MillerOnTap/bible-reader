@@ -165,7 +165,16 @@ async function boot() {
   if (mapResponse.ok) verseMaps = await mapResponse.json();
   if (revisionResponse.ok) revisionMaps = await revisionResponse.json();
   if (sections.ok) bundledHeadings = await sections.json();
-  if (bereanHeadings.ok) Object.assign(bundledHeadings, await bereanHeadings.json());
+  if (bereanHeadings.ok) {
+    const data = await bereanHeadings.json();
+    Object.assign(bundledHeadings, data);
+    bereanHash = Object.keys(data)[0];
+    for (const [address, heading] of Object.entries(data[bereanHash] || {})) {
+      const [book, ch, v] = address.split("/");
+      if (!bereanSections.has(book)) bereanSections.set(book, []);
+      bereanSections.get(book).push({book, ch, v, heading});
+    }
+  }
   applyAppearance();
   $("browseFirst").disabled = false;
   if (library.length) {
@@ -318,6 +327,9 @@ function idx(r) {
 }
 let verseMaps, revisionMaps;
 const reverseBooks = new Map();
+const bereanSections = new Map();
+const projectedSections = new Map();
+let bereanHash;
 function revisionMap(from, to) {
   return revisionMaps?.editions[from]?.[to];
 }
@@ -370,6 +382,32 @@ function projectMark(m, hash, edition) {
     return mapped && reverse.get(mapped.join(":"));
   });
 }
+function sectionHeadings(book) {
+  const cacheKey = editionHash + "/" + book;
+  if (projectedSections.has(cacheKey)) return projectedSections.get(cacheKey);
+  const headings = new Map();
+  if (editionHash !== bereanHash && verseMaps?.editions[editionHash]) {
+    const project = (book, ch, v, end = v) =>
+      projectMark({book, ch, v, end, hash: bereanHash}, editionHash, ref.edition);
+    for (const {ch, v, heading} of bereanSections.get(book) || []) {
+      const target = project(book, ch, v);
+      if (!target) continue;
+      const references = heading.references.flatMap(label => {
+        const match = /^(.+?) (\d+):(\d+)(?:[–-](\d+))?$/.exec(label);
+        if (!match) return [];
+        const [, name, chapter, first, last] = match;
+        const nameInReader = name === "Psalm" ? "Psalms" : name;
+        const destination = project(nameInReader, chapter, first, last);
+        if (!destination) return [];
+        const {ch, v, end} = destination;
+        return `${nameInReader} ${ch}:${v}${v === end ? "" : "–" + end}`;
+      });
+      headings.set([book, target.ch, target.v].join("/"), {title: heading.title, references});
+    }
+  }
+  projectedSections.set(cacheKey, headings);
+  return headings;
+}
 function refreshHighlights() {
   if (!bible) return;
   for (const section of pages.children) {
@@ -402,9 +440,10 @@ function makeChapter(i) {
     .filter(note => !note.deleted && note.book === book)
     .map(note => projectMark(note, editionHash, ref.edition))
     .filter(note => note?.ch === ch).map(note => note.v));
+  const projected = sectionHeadings(book);
   for (const v of numbers(bible[book][ch])) {
     const key = [book,ch,v].join("/");
-    const bundled = bundledHeadings[editionHash]?.[key];
+    const bundled = bundledHeadings[editionHash]?.[key] || projected.get(key);
     const saved = editionHeadings?.[key];
     const title = saved?.title || saved || bundled?.title;
     if (title) {

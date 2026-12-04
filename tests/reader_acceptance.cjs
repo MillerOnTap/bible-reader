@@ -380,17 +380,17 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     await add("World English Bible (66 books)");
     await edition("World English Bible");
     await goTo("Luke","5","36");
-    const webSection = page.getByRole("heading",{name:"The Patches and Wineskins"});
+    const webSection = page.getByRole("heading",{name:"The Patches and the Wineskins"});
     await webSection.waitFor();
     const webSpeech = page.locator('#pages [data-book="Luke"][data-ch="5"][data-v="36"] .speech');
     await webSpeech.waitFor();
     assert.match(await webSpeech.textContent(), /^No one puts a piece/);
-    const reference = webSection.locator("..").getByRole("button",{name:"Matthew 9:16-17"});
+    const reference = webSection.locator("..").getByRole("button",{name:"Matthew 9:16–17"});
     await reference.click();
     await page.waitForFunction(() => ref.book==="Matthew" && ref.ch==="9" && ref.v==="16");
     await goTo("Genesis","1","1");
-    const creation = page.getByRole("heading",{name:"The Beginning",exact:true});
-    await creation.locator("..").getByRole("button",{name:"John 1:1-5"}).click();
+    const creation = page.getByRole("heading",{name:"The Creation",exact:true});
+    await creation.locator("..").getByRole("button",{name:"John 1:1–5"}).click();
     await page.waitForFunction(() => ref.book==="John" && ref.ch==="1" && ref.v==="1");
     await goTo("Revelation","22","1");
     await page.getByRole("heading",{name:"The River of Life",exact:true}).waitFor();
@@ -410,7 +410,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
         files.map(name => name.replace(/\.json$/i,"")), {timeout:60000});
     }
     if (process.env.BIBLE_REVISION_TEST_FOLDER) {
-      async function importRevision(key) {
+      async function importPreviousEdition(key) {
         await page.locator("#file").setInputFiles(path.join(process.env.BIBLE_REVISION_TEST_FOLDER, `library-${key}.json`));
         await btn("Review import").click();
         await btn("Save edition").click();
@@ -420,7 +420,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
         await page.evaluate(() => actions(ref));
         await btn("Bookmark").click();
       }
-      await edition("World English Bible");
+      await importPreviousEdition("web");
       await goTo("Romans", "16", "25");
       await bookmark();
       await page.evaluate(() => {
@@ -432,42 +432,42 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
       await btn("Add note").click();
       await page.getByLabel("Margin note", { exact: true }).fill("Saved at the old WEB reference");
       await btn("Save note").click();
-      await importRevision("web");
+      await edition("World English Bible");
       assert.equal(await page.evaluate(() => describe(ref)), "Romans 14:24");
       for (const verse of [24, 25, 26])
         await page.locator(`[data-book="Romans"][data-ch="14"][data-v="${verse}"] mark`).waitFor();
       await page.locator('[data-book="Romans"][data-ch="14"][data-v="24"] .note-marker').waitFor();
       await page.locator("#menu").click();
       await btn("Compare translations").click();
-      await btn("World English Bible").click();
+      await btn("library-web").click();
       assert.match(await page.locator('[data-book="Romans"][data-ch="14"][data-v="24"] .other').textContent(), /Now to him who is able/);
       await btn("Exit comparison").click();
-      await edition("World English Bible");
+      await edition("library-web");
       assert.equal(await page.evaluate(() => describe(ref)), "Romans 16:25");
 
       if (!await page.evaluate(name => library.includes(name), cp)) await add(cp + " (73 books)");
-      await edition(cp);
+      await importPreviousEdition("cpdv");
       await goTo("2 Samuel", "13", "39");
       await bookmark();
       await goTo("Esther", "1", "1");
       await bookmark();
-      await importRevision("cpdv");
+      await edition(cp);
       assert.equal(await page.evaluate(() => describe(ref)), "Esther 3:1");
       await page.locator("#edition").click();
       await btn("Browse available Bibles").click();
-      await btn("Added · " + cp + " (73 books)").click();
-      await btn("Add · " + cp + " (73 books)").waitFor();
+      await btn("Added · library-cpdv").click();
+      await btn("Add · library-cpdv").waitFor();
       await page.locator("#close").click();
       if (!await page.evaluate(name => library.includes(name), bsb)) await add(bsb + " (66 books)");
       await edition(bsb);
       await page.locator("#menu").click();
       await btn("Saved passages").click();
-      await btn("Esther 1:1 · Bookmark · " + cp).click();
-      await page.waitForFunction(() => ref.edition === "library-cpdv" && describe(ref) === "Esther 3:1");
+      await btn("Esther 1:1 · Bookmark · library-cpdv").click();
+      await page.waitForFunction(name => ref.edition === name && describe(ref) === "Esther 3:1", cp);
       await page.locator("#menu").click();
       await btn("Saved passages").click();
-      await btn("2 Samuel 13:39 · Bookmark · " + cp).click();
-      await page.getByText("Open the original edition for 2 Samuel 13:39 · " + cp).waitFor();
+      await btn("2 Samuel 13:39 · Bookmark · library-cpdv").click();
+      await page.getByText("Open the original edition for 2 Samuel 13:39 · library-cpdv").waitFor();
       assert.equal(await page.evaluate(() => describe(ref)), "Esther 3:1");
       await page.locator("#close").click();
       await page.evaluate(() => {
@@ -477,7 +477,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
         persist();
       });
       await page.reload();
-      await page.waitForFunction(() => bible && ref.edition === "library-cpdv" && describe(ref) === "Esther 3:1");
+      await page.waitForFunction(name => bible && ref.edition === name && describe(ref) === "Esther 3:1", cp);
       console.log("PASS publisher revision lookup for saved marks, margin notes, comparison, and reading position.");
     }
     const fresh = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });

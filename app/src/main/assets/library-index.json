@@ -2,21 +2,21 @@
   {
     "key": "kjv",
     "title": "King James Version",
-    "hash": "b519c1dbd7811c949c8cda3495cc46a1d86f953384913fa03a6550628b83eba0",
-    "credit": "Authorized King James Version. Public domain in the United States. UK rights are administered by the Crown’s patentee."
+    "hash": "8fa1f0150e5a04f6b598c240d746966a4552ee365c1ed8e8753b704dc4475c70",
+    "credit": "Authorized King James Version, 1769-standardized 66-book edition from CrossWire Bible Society and eBible.org. Converted from publisher USFX. Public domain in the United States. UK rights are administered by the Crown’s patentee. https://ebible.org/eng-kjv2006/copr.htm"
   },
   {
     "key": "cpdv",
     "title": "Catholic Public Domain Version",
-    "hash": "8c100d7ab1cf932fc334cbca7bec3ace53b1e932d57b1632eedc75e93a427255",
-    "credit": "Ronald L. Conte Jr., translator and editor. Catholic Public Domain Version, public domain. https://www.sacredbible.org/catholic/ · JSON source: https://github.com/scrollmapper/bible_databases/blob/master/formats/json/CPDV.json. Includes the 73 canonical books.",
+    "hash": "c647150a7662b8897f94ae3a32c83be67876f491066043e87b8930d7c1b66c18",
+    "credit": "Ronald L. Conte Jr., translator and editor. Catholic Public Domain Version, 2009 Original Edition. Converted from the translator’s edition. Public domain. Includes the 73 canonical books. https://www.sacredbible.org/catholic/",
     "books": 73
   },
   {
     "key": "lsv",
     "title": "Literal Standard Version",
-    "hash": "52c7fe3b3072c2c61ba3dd7a94b7ac00980c27a4086c8062566330ecef89947d",
-    "credit": "Literal Standard Version © 2020 Covenant Press and the Covenant Christian Coalition. https://lsvbible.com · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ · Verse JSON packaged under the same license."
+    "hash": "02ef0f31c3e613b4fc39c5b24e30f62aa6b535911955b8365ea3a1c9f47d283f",
+    "credit": "Literal Standard Version © 2020 Covenant Press and the Covenant Christian Coalition. October 30, 2026 eBible edition. Converted from publisher USFX. Scripture text and converted JSON are distributed under CC BY-SA 4.0. https://www.lsvbible.com/get-the-lsv · https://ebible.org/find/show.php?id=englsv · https://creativecommons.org/licenses/by-sa/4.0/"
   },
   {
     "key": "oshb",
@@ -35,8 +35,8 @@
     "key": "web",
     "title": "World English Bible",
     "books": 66,
-    "hash": "9a6ff3560f62b4eb81a0a40a9d38d85cec04f6600f7ec40399a9da2a6596eaf2",
-    "credit": "World English Bible, 66-book edition. Public domain. https://worldenglish.bible/"
+    "hash": "42def5bf888eb93c7a8fc70c14114fe430831d1a744d0397d314134fb8ecd16b",
+    "credit": "World English Bible Classic, U.S. edition, restricted to the 66 books selected for this catalog. Converted from publisher USFX. Public domain. https://ebible.org/find/details.php?id=eng-web"
   },
   {
     "key": "ult",

@@ -84,14 +84,25 @@ def main():
     args = parser.parse_args()
 
     runs, indices, revisions = [], {}, {}
-    for key in ("web", "cpdv"):
+    for key in ("kjv", "web", "cpdv", "lsv"):
         name = f"library-{key}.json"
         before, old_hash = read_bible(args.previous / name)
         after, new_hash = read_bible(args.updated / name)
         if old_hash == new_hash:
             raise ValueError(f"{name} already has the same edition hash")
-        matches = {book: align_book(verses(chapters), verses(after[book]))
-                   for book, chapters in before.items() if book in after}
+        matches = {}
+        for book, chapters in before.items():
+            if book not in after:
+                continue
+            old, new = verses(chapters), verses(after[book])
+            mapping = align_book(old, new)
+            if key in ("kjv", "lsv"):
+                # These specific revisions retain their old verse numbering.
+                # Verify every old address exists and text anchors show no moves.
+                if not old.keys() <= new.keys() or any(source != target for source, target in mapping.items()):
+                    raise ValueError(f"Unexpected numbering change in {name}, {book}")
+                mapping = {address: address for address in old}
+            matches[book] = mapping
         reverse = {book: {target: source for source, target in mappings.items()}
                    for book, mappings in matches.items()}
         if any(len(matches[book]) != len(mapping) for book, mapping in reverse.items()):

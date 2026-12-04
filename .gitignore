@@ -17,12 +17,25 @@ sdk-packages.tmp
 /Bible-Reader-Logo.png
 /Reader palette preview.html
 
-# Content assets held for the publisher-source and redistribution review
+# Publish only the app's verified catalog and support assets
 /app/src/main/assets/*.json
 !/app/src/main/assets/library-index.json
 !/app/src/main/assets/library-bsb.json
+!/app/src/main/assets/library-kjv.json
+!/app/src/main/assets/library-web.json
+!/app/src/main/assets/library-cpdv.json
+!/app/src/main/assets/library-lsv.json
+!/app/src/main/assets/library-oshb.json
+!/app/src/main/assets/library-ult.json
+!/app/src/main/assets/library-ust.json
 !/app/src/main/assets/berean-headings.json
+!/app/src/main/assets/section-headings.json
 !/app/src/main/assets/revision-maps.json
-/app/src/main/assets/help-demo.mp4
-/app/src/main/assets/help-demo-poster.png
-/app/src/main/assets/help-reader.png
+!/app/src/main/assets/verse-maps.json
+!/app/src/main/assets/speech-god.json
+!/app/src/main/assets/speech-jesus.json
+!/app/src/main/assets/greek-source.json
+!/app/src/main/assets/lexicon.json
+!/app/src/main/assets/words-bsb-*.json
+!/app/src/main/assets/words-ult-*.json
+!/app/src/main/assets/words-ust-*.json

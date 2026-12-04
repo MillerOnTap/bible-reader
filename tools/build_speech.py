@@ -1,7 +1,7 @@
-"""Build offline red-letter spans. Usage: python tools/build_speech.py SOURCE_DIR BIBLE_DIR
-SOURCE_DIR contains the Clear consensus TSVs, engwebp USFM (web.zip), MIT notice,
-and https://bereanbible.com/bsb_usx.zip (the publisher's BSB red-letter edition).
-BIBLE_DIR contains the reader's verse JSON files and EN-English/kjv.json.
+"""Build offline red-letter spans. Usage: python tools/build_speech.py SOURCE_DIR [LEGACY_BIBLES]
+SOURCE_DIR contains the Clear consensus TSVs, eBible marked USFM (kjv-usfm.zip,
+web.zip), and the publisher's BSB USX archive (bsb_usx.zip).
+LEGACY_BIBLES optionally contains older bundled editions for existing installations.
 Outputs contain fingerprints and offsets only. A verse must match at its own reference.
 """
 import csv
@@ -14,7 +14,8 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
-src, library = map(Path, sys.argv[1:])
+src = Path(sys.argv[1])
+legacy_bibles = sorted(Path(sys.argv[2]).glob('library-*.json')) if len(sys.argv) > 2 else []
 assets = Path(__file__).resolve().parents[1] / "app/src/main/assets"
 kjv = json.loads((assets / "library-kjv.json").read_bytes())
 books = list(kjv)
@@ -118,28 +119,25 @@ def publisher_spans(reference, text):
 
 sources = defaultdict(dict)
 kjv_shape_flags = {}
-marked = editions(library/'EN-English/kjv.json')
-for book in books[39:]:
-    for ch, verses in marked.get(book,{}).items():
-        for v,t in verses.items():
-            sources["kjv"][book,ch,v] = markup_flags(t)
-            kjv_shape_flags[book,ch,v] = markup_flags(re.sub(r'\[[^\]]*\]','',t))[1]
-del marked
-with zipfile.ZipFile(src/'web.zip') as z:
-    for path in z.namelist():
-        code = next((c for c in codes[39:] if c+'engwebp.usfm' in path),None)
-        if not code: continue
-        body = z.read(path).decode('utf-8-sig')
-        body = re.sub(r'\\(f|x)\s.*?\\\1\*','',body,flags=re.S)
-        body = re.sub(r'\\\+?w\s+([^|\\]+)\|[^\\]*\\\+?w\*',r'\1',body)
-        body = re.sub(r'(?m)^\\(?:s\d*|r|d|ms\d*)\b[^\r\n]*','',body)
-        chapters = re.split(r'\\c\s+(\d+)',body)
-        for ch, section in zip(chapters[1::2],chapters[2::2]):
-            verses = re.split(r'\\v\s+(\d+)\b',section)
-            for v,t in zip(verses[1::2],verses[2::2]):
-                t = t.replace('\\wj*','›').replace('\\wj ','‹')
-                t = re.sub(r'\\[+\w-]+\*?', ' ',t)
-                sources["web"][names[code],ch,v] = markup_flags(t)
+for edition, filename in [('kjv', 'kjv-usfm.zip'), ('web', 'web.zip')]:
+    with zipfile.ZipFile(src/filename) as archive:
+        for path in archive.namelist():
+            match = re.search(r'\d\d-([A-Z0-9]{3})[^/]*\.usfm$', path)
+            if not match or match[1] not in codes[39:]: continue
+            body = archive.read(path).decode('utf-8-sig')
+            body = re.sub(r'\\(f|x)\s.*?\\\1\*','',body,flags=re.S)
+            body = re.sub(r'\\\+?w\s+([^|\\]+)\|[^\\]*\\\+?w\*',r'\1',body)
+            body = re.sub(r'(?m)^\\(?:s\d*|r|d|ms\d*)\b[^\r\n]*','',body)
+            chapters = re.split(r'\\c\s+(\d+)',body)
+            for ch, section in zip(chapters[1::2],chapters[2::2]):
+                verses = re.split(r'\\v\s+(\d+)\b',section)
+                for v,t in zip(verses[1::2],verses[2::2]):
+                    loc = names[match[1]], ch, v
+                    t = t.replace('\\wj*','›').replace('\\wj ','‹')
+                    sources[edition][loc] = markup_flags(re.sub(r'\\[+\w-]+\*?', ' ',t))
+                    if edition == 'kjv':
+                        without_supplied = re.sub(r'\\add .+?\\add\*', '', t, flags=re.S)
+                        kjv_shape_flags[loc] = markup_flags(re.sub(r'\\[+\w-]+\*?', ' ',without_supplied))[1]
 
 quote = re.compile(r'“([^“”]+)”|"([^"]+)"')
 attribution = re.compile(r'\b(?:said|says|saith|saying|spoke|answered|replied|responded|declared|commanded)(?:\s+(?:to|unto)\s+[\w ]{1,32})?\s*[:,]?\s*$',re.I)
@@ -194,8 +192,8 @@ def put_word_offsets(variants, text, spans, override=''):
 indexes = [{},{}]
 web_hash = next(e["hash"] for e in json.loads((assets/"library-index.json").read_bytes()) if e["key"]=="web")
 seen_files = set()
-for path in [*sorted(assets.glob('library-*.json')),*sorted(library.rglob('*.json'))]:
-    if path.name=='library-index.json' or path.name=='trparsed.json': continue
+for path in [*sorted(assets.glob('library-*.json')), *legacy_bibles]:
+    if path.name=='library-index.json': continue
     filehash = hashlib.sha256(path.read_bytes()).digest()
     if filehash in seen_files: continue
     seen_files.add(filehash)
