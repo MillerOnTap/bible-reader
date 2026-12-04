@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#493225" />
+    <title>Bible Reader</title>
+    <link rel="stylesheet" href="reader.css" />
+  </head>
+  <body>
+    <header>
+      <button id="passage" aria-label="Choose passage">Bible Reader</button>
+      <nav>
+        <button id="edition" hidden>Library</button
+        ><button id="search" aria-label="Search Scripture">Search</button
+        ><button id="menu" aria-label="Reader menu">☰</button>
+      </nav>
+    </header>
+    <main id="welcome">
+      <div class="book" aria-hidden="true">❦</div>
+      <h1>Your Bible library</h1>
+      <p>Add an edition to begin reading offline.</p>
+      <button class="primary" id="browseFirst" disabled>Browse Bible library</button>
+      <button id="importFirst">Import Bible</button>
+    </main>
+    <div id="resumeBar" hidden><button id="resume"></button><button id="stay">Stay here</button></div>
+    <div id="importBar" hidden><span id="importStatus" role="status"></span><progress id="importProgress" max="100" aria-label="Bible import progress"></progress><button id="cancelImport">Cancel</button></div>
+    <div id="reading" hidden>
+      <button id="endCompare" hidden>Exit comparison</button>
+      <div id="viewport" tabindex="0" aria-label="Bible text">
+        <article id="pages"></article>
+      </div>
+      <footer>
+        <button id="prev" aria-label="Previous page">‹</button
+        ><button id="return" hidden>Return to reading</button
+        ><span id="location"></span
+        ><button id="next" aria-label="Next page">›</button>
+      </footer>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <dialog id="sheet" aria-labelledby="heading">
+      <div class="sheethead">
+        <h2 id="heading" tabindex="-1"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <dialog id="importReady" class="centered-sheet" aria-labelledby="importReadyHeading" aria-describedby="importReadyDetails">
+      <div class="sheethead"><h2 id="importReadyHeading"></h2></div>
+      <form method="dialog" class="import-review-content">
+        <p id="importReadyDetails"></p>
+        <div class="sheet-actions">
+          <button class="primary" value="review" autofocus>Review import</button>
+          <button value="cancel">Cancel import</button>
+        </div>
+      </form>
+    </dialog>
+    <input
+      id="file"
+      type="file"
+      accept=".json,application/json,text/plain"
+      hidden
+    />
+    <script src="model.js"></script>
+    <script src="speech.js"></script>
+    <script src="help.js"></script>
+    <script src="reader.js"></script>
+    <script src="study.js"></script>
+  </body>
+</html>

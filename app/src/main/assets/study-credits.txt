@@ -1,0 +1,11 @@
+Word links and biblical usage examples
+
+Berean Standard Bible · Berean Bible translation tables, https://bereanbible.com/bsb_tables.tsv (publisher downloads: https://berean.bible/downloads.htm). The Berean Bible text is dedicated to the public domain (https://berean.bible/terms.htm). Bible Reader matched the English words in each verse to the bundled edition, retaining original-language forms and Strong’s numbers. English words supplied in brackets in the tables are left unlinked.
+
+The original work by unfoldingWord is available from https://www.unfoldingword.org/ult and https://www.unfoldingword.org/ust. Copyright © 2022 by unfoldingWord. Source release v92, https://git.door43.org/unfoldingWord/. Bible Reader converted publisher alignments into offline word links and selected other verses linked to the same dictionary entry. The links and example index are distributed under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. Displayed forms come from the alignment. Lemmas, transliteration and definitions come from the bundled Open Scriptures edition of Strong’s dictionary. See the dictionary credits in the app for full notices. Examples show biblical usage, not later commentary.
+
+Verse numbering
+
+Standard Paratext English, original-language and Vulgate versification data from the Copenhagen Alliance versification specification, revision 519af776ab65d89a51e37f750779250f940459ef. English mapping by Reinier de Blois and Neil Rees. Original and Vulgate mappings by Neil Rees. https://github.com/Copenhagen-Alliance/versification-specification/tree/519af776ab65d89a51e37f750779250f940459ef/versification-mappings/standard-mappings
+Bible Reader derived one-to-one chapter mappings for recognized edition files. This derived mapping is distributed under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.
+

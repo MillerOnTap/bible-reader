@@ -1,0 +1,25 @@
+.android-tools/
+.gradle/
+.gradle-user/
+.android-user/
+local.properties
+**/build/
+*.jks
+*.keystore
+*.apk
+*.aab
+**/__pycache__/
+sdk-packages.tmp
+
+# Local project materials
+/Bible Android App requirements.docx
+/Bible-Reader-Google-Logo.png
+/Bible-Reader-Logo.png
+/Reader palette preview.html
+
+# Content assets held for the publisher-source and redistribution review
+/app/src/main/assets/*.json
+!/app/src/main/assets/library-index.json
+/app/src/main/assets/help-demo.mp4
+/app/src/main/assets/help-demo-poster.png
+/app/src/main/assets/help-reader.png

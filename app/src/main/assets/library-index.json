@@ -1,0 +1,55 @@
+[
+  {
+    "key": "kjv",
+    "title": "King James Version",
+    "hash": "b519c1dbd7811c949c8cda3495cc46a1d86f953384913fa03a6550628b83eba0",
+    "credit": "Authorized King James Version. Public domain in the United States. UK rights are administered by the Crown’s patentee."
+  },
+  {
+    "key": "cpdv",
+    "title": "Catholic Public Domain Version",
+    "hash": "8c100d7ab1cf932fc334cbca7bec3ace53b1e932d57b1632eedc75e93a427255",
+    "credit": "Ronald L. Conte Jr., translator and editor. Catholic Public Domain Version, public domain. https://www.sacredbible.org/catholic/ · JSON source: https://github.com/scrollmapper/bible_databases/blob/master/formats/json/CPDV.json. Includes the 73 canonical books.",
+    "books": 73
+  },
+  {
+    "key": "lsv",
+    "title": "Literal Standard Version",
+    "hash": "52c7fe3b3072c2c61ba3dd7a94b7ac00980c27a4086c8062566330ecef89947d",
+    "credit": "Literal Standard Version © 2020 Covenant Press and the Covenant Christian Coalition. https://lsvbible.com · CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ · Verse JSON packaged under the same license."
+  },
+  {
+    "key": "oshb",
+    "title": "Open Scriptures Hebrew Bible",
+    "hash": "920a36bbe71451560804e80a367d7c5ad2119a46126232d574bdc92a042d6a1f",
+    "credit": "Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb. WLC text public domain. Annotations CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Converted from OSIS to verse JSON with base Strong’s numbers and WLC versification."
+  },
+  {
+    "key": "bsb",
+    "title": "Berean Standard Bible",
+    "books": 66,
+    "hash": "97077df826ac9293289d99d61e567e26930b9735869358c271fd9b8cba6d1f24",
+    "credit": "Berean Standard Bible. Public domain. https://berean.bible/terms.htm"
+  },
+  {
+    "key": "web",
+    "title": "World English Bible",
+    "books": 66,
+    "hash": "9a6ff3560f62b4eb81a0a40a9d38d85cec04f6600f7ec40399a9da2a6596eaf2",
+    "credit": "World English Bible, 66-book edition. Public domain. https://worldenglish.bible/"
+  },
+  {
+    "key": "ult",
+    "title": "Literal Text (ULT)",
+    "books": 61,
+    "hash": "aa2d6772ed586fa4d99b851c3877114a54a263b3a46e18ae91fb3cef0f77143c",
+    "credit": "Copyright © 2022 by unfoldingWord. The original work by unfoldingWord is available from https://www.unfoldingword.org/ult. Source release v92: https://git.door43.org/unfoldingWord/en_ult/src/tag/v92. Verse text converted from USFM to JSON. Headings and available word alignments are stored separately. Footnotes are omitted. Combined verses appear under their first number. Adaptation distributed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Based on the American Standard Version (public domain)."
+  },
+  {
+    "key": "ust",
+    "title": "Simplified Text (UST)",
+    "books": 61,
+    "hash": "ead959f82dc5f547c251d3b83af1bcc80baf6c5cfe6c9e62a29a66ff6399b78a",
+    "credit": "Copyright © 2022 by unfoldingWord. The original work by unfoldingWord is available from https://www.unfoldingword.org/ust. Source release v92: https://git.door43.org/unfoldingWord/en_ust/src/tag/v92. Verse text converted from USFM to JSON. Headings and available word alignments are stored separately. Footnotes are omitted. Combined verses appear under their first number. Adaptation distributed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Based on A Translation For Translators by Ellis W. Deibler, Jr. (CC BY-SA 4.0)."
+  }
+]

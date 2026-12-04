@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' version '8.9.2' }
+android {
+    namespace 'app.ivory.reader'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.ivory.reader'
+        minSdk 26
+        targetSdk 34
+        versionCode 22
+        versionName '0.1.21'
+        testInstrumentationRunner 'app.ivory.reader.ImportCheck'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+dependencies { implementation 'com.google.android.gms:play-services-auth:21.3.0' }
+
